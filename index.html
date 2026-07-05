@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>トロイの木馬 メンタルマジック トレーナー</title>
+  <style>
+    :root {
+      --bg: #100f12;
+      --panel: rgba(20, 18, 20, 0.82);
+      --panel-strong: rgba(25, 22, 24, 0.96);
+      --line: rgba(255, 255, 255, 0.15);
+      --line-strong: rgba(255, 255, 255, 0.28);
+      --text: #f7f2ea;
+      --muted: #c5b9a8;
+      --gold: #d7a64b;
+      --amber: #f0c36c;
+      --red: #9f3040;
+      --green: #27785f;
+      --blue: #376f9c;
+      --ink: #121012;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.44);
+      --radius: 8px;
+      --image: url("magic-assets/trojan-stage.png");
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, rgba(16, 15, 18, 0.18), rgba(16, 15, 18, 0.92)),
+        var(--image) center / cover fixed no-repeat,
+        #100f12;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    @supports (min-height: 100svh) {
+      body {
+        min-height: 100svh;
+      }
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      touch-action: manipulation;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+    }
+
+    @supports (min-height: 100svh) {
+      .screen {
+        min-height: 100svh;
+      }
+    }
+
+    .screen.is-active {
+      display: block;
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    #title-screen {
+      position: relative;
+      isolation: isolate;
+    }
+
+    #title-screen::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background:
+        linear-gradient(90deg, rgba(10, 9, 10, 0.82), rgba(10, 9, 10, 0.28) 54%, rgba(10, 9, 10, 0.76)),
+        linear-gradient(180deg, rgba(10, 9, 10, 0.15), rgba(10, 9, 10, 0.8)),
+        var(--image) center / cover no-repeat;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      align-content: center;
+      padding: 48px 0 30px;
+    }
+
+    @supports (min-height: 100svh) {
+      .hero {
+        min-height: 100svh;
+      }
+    }
+
+    .hero-content {
+      width: min(780px, 100%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      color: var(--amber);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .eyebrow::before {
+      width: 34px;
+      height: 2px;
+      content: "";
+      background: var(--amber);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 12px;
+      font-size: clamp(2.7rem, 8vw, 6.5rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+      text-shadow: 0 12px 42px rgba(0, 0, 0, 0.62);
+    }
+
+    .hero-subtitle {
+      width: min(620px, 100%);
+      margin-bottom: 30px;
+      color: #eadfcc;
+      font-size: clamp(1rem, 2.1vw, 1.28rem);
+    }
+
+    .version-selection {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: min(780px, 100%);
+    }
+
+    .version-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+      min-height: 164px;
+      padding: 18px;
+      color: var(--text);
+      background: rgba(17, 15, 16, 0.76);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .version-card:hover,
+    .version-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: rgba(240, 195, 108, 0.78);
+      background: rgba(25, 22, 23, 0.9);
+      outline: none;
+    }
+
+    .version-icon {
+      width: 76px;
+      height: 104px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(240, 195, 108, 0.4);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(160deg, rgba(240, 195, 108, 0.18), rgba(159, 48, 64, 0.14)),
+        rgba(255, 255, 255, 0.04);
+    }
+
+    .version-card h2 {
+      margin-bottom: 6px;
+      font-size: 1.26rem;
+      line-height: 1.3;
+    }
+
+    .version-card p {
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 11, 12, 0.82);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: var(--ink);
+      background: var(--amber);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(240, 195, 108, 0.12);
+    }
+
+    .brand-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      margin-left: 8px;
+      padding: 2px 9px;
+      color: var(--amber);
+      border: 1px solid rgba(240, 195, 108, 0.38);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .icon-btn:hover,
+    .icon-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--line-strong);
+      outline: none;
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.92fr) minmax(390px, 1.08fr);
+      gap: 18px;
+      padding: 22px 0 36px;
+    }
+
+    .stage-panel,
+    .script-panel,
+    .settings-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .stage-photo {
+      position: relative;
+      min-height: 284px;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.72)),
+        var(--image) center / cover no-repeat;
+    }
+
+    .stage-photo::after {
+      position: absolute;
+      inset: auto 0 0;
+      height: 44%;
+      content: "";
+      background: linear-gradient(180deg, transparent, rgba(10, 9, 10, 0.92));
+    }
+
+    .stage-caption {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 16px;
+      z-index: 1;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .stage-caption h2 {
+      margin-bottom: 3px;
+      font-size: 1.18rem;
+      line-height: 1.35;
+    }
+
+    .stage-caption p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .step-counter {
+      min-width: 74px;
+      text-align: right;
+      color: var(--amber);
+      font-weight: 800;
+    }
+
+    .visual-board {
+      padding: 16px;
+    }
+
+    .board-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .slots.cups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .slot {
+      min-height: 120px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .slot.is-revealed {
+      border-color: rgba(240, 195, 108, 0.72);
+      background: rgba(240, 195, 108, 0.11);
+    }
+
+    .slot-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .slot-content {
+      display: grid;
+      place-items: center;
+      min-height: 56px;
+    }
+
+    .slot-note {
+      min-height: 1.2em;
+      color: rgba(247, 242, 234, 0.68);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .prop {
+      display: inline-grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .prop.unknown {
+      width: 52px;
+      height: 52px;
+      border: 1px dashed rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .prop.empty {
+      width: 56px;
+      height: 56px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .prop.bill {
+      width: 88px;
+      height: 44px;
+      color: #5c4630;
+      background:
+        radial-gradient(circle at center, rgba(116, 92, 60, 0.18) 0 16px, transparent 17px),
+        linear-gradient(135deg, #f2d99d, #c49b61);
+      border: 2px solid #ead1a0;
+      box-shadow: inset 0 0 0 4px rgba(92, 70, 48, 0.18);
+      transform: rotate(-5deg);
+    }
+
+    .prop.bill::after {
+      content: "お札";
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .prop.coin {
+      width: 54px;
+      height: 54px;
+      color: #5c5b56;
+      background: radial-gradient(circle at 35% 32%, #f6f1df, #a9a39a 62%, #6f6a64);
+      border: 2px solid #ddd6ca;
+      border-radius: 50%;
+      box-shadow: inset -6px -8px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .prop.coin::after {
+      content: "コイン";
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+
+    .prop.nugget {
+      width: 60px;
+      height: 44px;
+      color: #4b3002;
+      background: linear-gradient(145deg, #ffe08a, #ce8f17 64%, #7d4d07);
+      border-radius: 48% 42% 46% 36%;
+      box-shadow: inset -8px -9px 14px rgba(79, 46, 0, 0.28), inset 5px 5px 10px rgba(255, 248, 171, 0.45);
+      transform: rotate(6deg);
+    }
+
+    .prop.nugget::after {
+      content: "ナゲット";
+      font-size: 0.64rem;
+      font-weight: 900;
+    }
+
+    .prop.cup {
+      width: 64px;
+      height: 58px;
+      color: rgba(255, 255, 255, 0.74);
+      background: linear-gradient(105deg, #121214, #5c5852 48%, #171618 88%);
+      border-radius: 7px 7px 20px 20px;
+      box-shadow: inset 10px 0 16px rgba(255, 255, 255, 0.08), inset -10px 0 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .prop.cup::before {
+      position: absolute;
+      top: -7px;
+      left: 7px;
+      right: 7px;
+      height: 14px;
+      content: "";
+      background: linear-gradient(90deg, #222, #777, #242326);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .prediction {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .prediction span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 2px 8px;
+      color: #f5dfb0;
+      background: rgba(240, 195, 108, 0.12);
+      border: 1px solid rgba(240, 195, 108, 0.26);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .script-panel {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 660px;
+    }
+
+    .progress-wrap {
+      padding: 16px 18px 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .progress {
+      height: 9px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--amber));
+      border-radius: inherit;
+      transition: width 220ms ease;
+    }
+
+    .story-area {
+      display: grid;
+      align-content: center;
+      padding: 24px 22px;
+    }
+
+    .story-kicker {
+      margin-bottom: 10px;
+      color: var(--amber);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    #story-text {
+      min-height: 220px;
+      display: grid;
+      align-content: center;
+      padding: clamp(18px, 4vw, 30px);
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      font-size: clamp(1.18rem, 2.4vw, 1.72rem);
+      line-height: 1.68;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    #story-text.is-question {
+      border-color: rgba(240, 195, 108, 0.62);
+      background: rgba(86, 61, 24, 0.22);
+    }
+
+    #story-text.is-reveal {
+      border-color: rgba(39, 120, 95, 0.64);
+      background: rgba(39, 120, 95, 0.13);
+    }
+
+    .subline {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .button-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .btn {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 17px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform 120ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--line-strong);
+      outline: none;
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none;
+    }
+
+    .btn-primary {
+      color: #17120c;
+      background: var(--amber);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+    }
+
+    .btn-green {
+      background: var(--green);
+    }
+
+    .btn-red {
+      background: var(--red);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .btn-wide {
+      min-width: 142px;
+    }
+
+    .spacer {
+      flex: 1 1 auto;
+    }
+
+    .settings-panel {
+      display: none;
+      grid-column: 1 / -1;
+      padding: 16px;
+    }
+
+    .settings-panel.is-open {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .setting {
+      padding: 13px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .setting label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .setting small {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .modal.is-open {
+      display: grid;
+    }
+
+    .modal-content {
+      width: min(760px, 100%);
+      max-height: min(82vh, 760px);
+      overflow: auto;
+      padding: 22px;
+      color: var(--text);
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .modal-content h2 {
+      margin-bottom: 0;
+      font-size: 1.3rem;
+    }
+
+    .modal-content h3 {
+      margin: 20px 0 7px;
+      color: var(--amber);
+      font-size: 1rem;
+    }
+
+    .modal-content p,
+    .modal-content li {
+      color: #e8ddca;
+      font-size: 0.96rem;
+    }
+
+    .modal-content ul {
+      padding-left: 1.2em;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    @media (max-width: 920px) {
+      .version-selection,
+      .app-layout,
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .script-panel {
+        min-height: 0;
+      }
+
+      .stage-photo {
+        min-height: 240px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      body {
+        background:
+          linear-gradient(180deg, rgba(16, 15, 18, 0.2), rgba(16, 15, 18, 0.94)),
+          var(--image) center top / auto 100svh no-repeat,
+          #100f12;
+      }
+
+      .container {
+        width: min(100% - 22px, 1160px);
+      }
+
+      .hero {
+        align-content: end;
+        min-height: 100svh;
+        padding: 28px 0 calc(18px + env(safe-area-inset-bottom));
+      }
+
+      h1 {
+        margin-bottom: 10px;
+        font-size: clamp(2.55rem, 14vw, 4rem);
+        line-height: 1.02;
+      }
+
+      .hero-subtitle {
+        margin-bottom: 22px;
+        font-size: 0.98rem;
+        line-height: 1.75;
+      }
+
+      .version-card {
+        grid-template-columns: 1fr;
+        min-height: 0;
+        padding: 16px;
+      }
+
+      .version-icon {
+        width: 100%;
+        height: 64px;
+      }
+
+      .topbar-inner {
+        min-height: 58px;
+      }
+
+      .brand-title {
+        max-width: 43vw;
+      }
+
+      .mode-chip {
+        display: none;
+      }
+
+      .app-layout {
+        padding: 10px 0 calc(14px + env(safe-area-inset-bottom));
+        gap: 12px;
+      }
+
+      .script-panel {
+        order: 1;
+        grid-template-rows: auto auto auto;
+        overflow: visible;
+      }
+
+      .stage-panel {
+        order: 2;
+      }
+
+      .settings-panel {
+        order: 3;
+      }
+
+      .stage-photo {
+        min-height: 118px;
+        background-position: center 58%;
+      }
+
+      .stage-caption {
+        left: 12px;
+        right: 12px;
+        bottom: 10px;
+        align-items: end;
+        flex-direction: row;
+      }
+
+      .stage-caption h2 {
+        margin-bottom: 0;
+        font-size: 0.96rem;
+      }
+
+      .stage-caption p {
+        display: none;
+      }
+
+      .step-counter {
+        min-width: 58px;
+        font-size: 0.84rem;
+      }
+
+      .visual-board {
+        padding: 12px;
+      }
+
+      .board-title {
+        margin-bottom: 9px;
+      }
+
+      .slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .slots.cups {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .slot {
+        min-height: 92px;
+        padding: 9px;
+        gap: 6px;
+      }
+
+      .slot-label,
+      .slot-note {
+        font-size: 0.72rem;
+      }
+
+      .slot-content {
+        min-height: 46px;
+      }
+
+      .prop.bill {
+        width: 68px;
+        height: 36px;
+      }
+
+      .prop.coin {
+        width: 46px;
+        height: 46px;
+      }
+
+      .prop.nugget {
+        width: 50px;
+        height: 38px;
+      }
+
+      .prop.cup {
+        width: 46px;
+        height: 44px;
+      }
+
+      .prediction {
+        margin-top: 10px;
+        gap: 5px;
+      }
+
+      .prediction span {
+        min-height: 25px;
+        font-size: 0.7rem;
+      }
+
+      .progress-wrap {
+        padding: 12px 14px 0;
+      }
+
+      .story-area {
+        padding: 16px 14px 12px;
+      }
+
+      .story-kicker {
+        margin-bottom: 8px;
+        font-size: 0.76rem;
+      }
+
+      #story-text {
+        min-height: 172px;
+        padding: 16px;
+        font-size: 1.08rem;
+        line-height: 1.74;
+      }
+
+      .subline {
+        margin-top: 10px;
+        font-size: 0.78rem;
+        line-height: 1.58;
+      }
+
+      .button-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 25;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        border-radius: 0 0 var(--radius) var(--radius);
+        background: rgba(12, 11, 12, 0.96);
+        backdrop-filter: blur(12px);
+      }
+
+      .button-bar .spacer {
+        display: none;
+      }
+
+      .btn {
+        min-height: 52px;
+        width: 100%;
+        padding-inline: 10px;
+        font-size: 0.96rem;
+      }
+
+      #btn-next,
+      #btn-yes,
+      #btn-all-correct {
+        order: 1;
+      }
+
+      #btn-no,
+      #btn-switch {
+        order: 2;
+      }
+
+      #btn-back {
+        order: 3;
+      }
+
+      #btn-restart {
+        order: 4;
+      }
+
+      #btn-change-version {
+        order: 5;
+      }
+
+      .settings-grid {
+        gap: 10px;
+      }
+
+      .setting {
+        padding: 11px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container {
+        width: min(100% - 16px, 1160px);
+      }
+
+      .brand-title {
+        max-width: 38vw;
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+      }
+
+      #story-text {
+        min-height: 162px;
+        padding: 14px;
+        font-size: 1rem;
+      }
+
+      .button-bar {
+        padding-inline: 10px;
+      }
+
+      .btn {
+        min-height: 50px;
+        font-size: 0.9rem;
+      }
+
+      .slots.cups {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14"></path>
+      <path d="m13 6 6 6-6 6"></path>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5"></path>
+      <path d="m11 18-6-6 6-6"></path>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 0 1 15.1-6.6"></path>
+      <path d="M18 2v5h-5"></path>
+      <path d="M21 12a9 9 0 0 1-15.1 6.6"></path>
+      <path d="M6 22v-5h5"></path>
+    </symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M9.1 9a3 3 0 1 1 5.4 1.8c-.8.7-1.5 1.2-1.8 2.2"></path>
+      <path d="M12 17h.01"></path>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24">
+      <path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z"></path>
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 0 1 4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1A2 2 0 0 1 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 .9-1.6V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 0 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6.9h.1a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 1Z"></path>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="M18 6 6 18"></path>
+      <path d="m6 6 12 12"></path>
+    </symbol>
+    <symbol id="icon-stage" viewBox="0 0 24 24">
+      <path d="M4 20h16"></path>
+      <path d="M6 20 9 4h6l3 16"></path>
+      <path d="M8 12h8"></path>
+    </symbol>
+  </svg>
+
+  <section id="title-screen" class="screen is-active">
+    <div class="container hero">
+      <div class="hero-content">
+        <p class="eyebrow">メンタルマジック トレーナー</p>
+        <h1>トロイの木馬</h1>
+        <p class="hero-subtitle">手順を自然に進めながら、最後の確認だけで相手が持っている物の場所を当てるための実演アプリです。</p>
+
+        <div class="version-selection" aria-label="演目を選択">
+          <button class="version-card" id="btn-version1" type="button">
+            <span class="version-icon" aria-hidden="true">
+              <span class="prop bill"></span>
+            </span>
+            <span>
+              <h2>手とポケット</h2>
+              <p>お札、コイン、ナゲットを使う基本手順。最後にお札の場所を当てます。</p>
+              <span class="select-label">開始する <svg class="icon"><use href="#icon-arrow-right"></use></svg></span>
+            </span>
+          </button>
+
+          <button class="version-card" id="btn-version2" type="button">
+            <span class="version-icon" aria-hidden="true">
+              <span class="prop cup"></span>
+            </span>
+            <span>
+              <h2>3つのカップ</h2>
+              <p>3つのカップに入った品物を、最後の確認だけで全て言い当てます。</p>
+              <span class="select-label">開始する <svg class="icon"><use href="#icon-arrow-right"></use></svg></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulation-screen" class="screen">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-mark"><svg class="icon"><use href="#icon-stage"></use></svg></span>
+          <span class="brand-title">トロイの木馬</span>
+          <span class="mode-chip" id="mode-chip">手とポケット</span>
+        </div>
+
+        <div class="nav-actions">
+          <button class="icon-btn" id="btn-help" type="button" aria-label="ヘルプ" title="ヘルプ">
+            <svg class="icon"><use href="#icon-help"></use></svg>
+          </button>
+          <button class="icon-btn" id="btn-settings" type="button" aria-label="設定" title="設定">
+            <svg class="icon"><use href="#icon-settings"></use></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container app-layout">
+      <aside class="stage-panel">
+        <div class="stage-photo" role="img" aria-label="テーブルの上にお札、コイン、ナゲット、3つのカップが並んでいる写真">
+          <div class="stage-caption">
+            <div>
+              <h2 id="stage-title">手とポケット</h2>
+              <p id="stage-caption-text">相手には自由に混ぜてもらい、見えない選択として扱います。</p>
+            </div>
+            <div class="step-counter" id="step-counter">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="visual-board">
+          <div class="board-title">
+            <span id="board-title">現在の候補</span>
+            <span id="board-status">未公開</span>
+          </div>
+          <div id="slots" class="slots"></div>
+          <div class="prediction" id="prediction-strip" aria-live="polite"></div>
+        </div>
+      </aside>
+
+      <section class="script-panel">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">進行</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="progress" aria-hidden="true">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="story-area">
+          <div class="story-kicker" id="story-kicker">演目選択</div>
+          <div id="story-text">演目を選択してください。</div>
+          <p class="subline" id="subline">最後の確認は、相手にはただのリーディング確認として聞こえるように進めます。</p>
+        </div>
+
+        <div class="button-bar">
+          <button id="btn-back" class="btn btn-ghost" type="button">
+            <svg class="icon"><use href="#icon-arrow-left"></use></svg>
+            戻る
+          </button>
+          <button id="btn-next" class="btn btn-primary btn-wide" type="button">
+            次へ
+            <svg class="icon"><use href="#icon-arrow-right"></use></svg>
+          </button>
+          <button id="btn-yes" class="btn btn-blue btn-wide" type="button" hidden>ハイ</button>
+          <button id="btn-no" class="btn btn-red btn-wide" type="button" hidden>イイエ</button>
+          <button id="btn-all-correct" class="btn btn-red" type="button" hidden>全部当たり</button>
+          <button id="btn-switch" class="btn btn-green" type="button" hidden>入れ替えた／当たりなし</button>
+          <span class="spacer"></span>
+          <button id="btn-restart" class="btn btn-ghost" type="button">
+            <svg class="icon"><use href="#icon-refresh"></use></svg>
+            最初から
+          </button>
+          <button id="btn-change-version" class="btn btn-ghost" type="button">演目選択</button>
+        </div>
+      </section>
+
+      <section class="settings-panel" id="settings-panel">
+        <div class="settings-grid">
+          <div class="setting">
+            <label>
+              <input type="checkbox" id="toggle-voice" checked>
+              読み上げ
+            </label>
+            <small>進行文をブラウザの音声合成で読み上げます。</small>
+          </div>
+
+          <div class="setting">
+            <label>
+              <input type="checkbox" id="toggle-visual-aids" checked>
+              視覚補助
+            </label>
+            <small>候補の場所と発表中の配置を画面に表示します。</small>
+          </div>
+
+          <div class="setting">
+            <label for="voice-speed">読み上げ速度</label>
+            <div class="range-row">
+              <input type="range" id="voice-speed" min="0.7" max="1.35" step="0.05" value="1">
+              <strong id="voice-speed-value">1.00</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <div class="modal" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="help-title">演者用メモ</h2>
+        <button class="icon-btn" id="close-help" type="button" aria-label="閉じる">
+          <svg class="icon"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+
+      <h3>最後の聞き方</h3>
+      <p>最後は「あなたは、さっきの質問に同じ答えをしなかったでしょうね？」と聞きます。画面上のハイは「同じ答えではなかった」、イイエは「同じ答えだった」として処理します。</p>
+
+      <h3>なぜ怪しく見えにくいか</h3>
+      <p>その直前に「答えそのものではなく、リーディングの反応の重なりを確認する」と動機を作っています。相手には場所を聞かれた感じではなく、2回の心の反応がそろったかどうかの確認に聞こえます。</p>
+
+      <h3>カップ版の注意</h3>
+      <p>最初の予想が1つでも当たっていた場合は、当たった品物と外れている品物を1つ入れ替えてもらいます。全部当たっていた場合だけ、全て入れ直してから予想を作り直します。</p>
+    </div>
+  </div>
+
+  <script>
+    const titleScreen = document.getElementById("title-screen");
+    const simulationScreen = document.getElementById("simulation-screen");
+    const modeChip = document.getElementById("mode-chip");
+    const stageTitle = document.getElementById("stage-title");
+    const stageCaptionText = document.getElementById("stage-caption-text");
+    const stepCounter = document.getElementById("step-counter");
+    const boardTitle = document.getElementById("board-title");
+    const boardStatus = document.getElementById("board-status");
+    const slots = document.getElementById("slots");
+    const predictionStrip = document.getElementById("prediction-strip");
+    const progressBar = document.getElementById("progress-bar");
+    const progressPercent = document.getElementById("progress-percent");
+    const storyKicker = document.getElementById("story-kicker");
+    const storyText = document.getElementById("story-text");
+    const subline = document.getElementById("subline");
+    const settingsPanel = document.getElementById("settings-panel");
+    const helpModal = document.getElementById("help-modal");
+
+    const btnVersion1 = document.getElementById("btn-version1");
+    const btnVersion2 = document.getElementById("btn-version2");
+    const btnBack = document.getElementById("btn-back");
+    const btnNext = document.getElementById("btn-next");
+    const btnYes = document.getElementById("btn-yes");
+    const btnNo = document.getElementById("btn-no");
+    const btnAllCorrect = document.getElementById("btn-all-correct");
+    const btnSwitch = document.getElementById("btn-switch");
+    const btnRestart = document.getElementById("btn-restart");
+    const btnChangeVersion = document.getElementById("btn-change-version");
+    const btnHelp = document.getElementById("btn-help");
+    const btnSettings = document.getElementById("btn-settings");
+    const closeHelp = document.getElementById("close-help");
+
+    const toggleVoice = document.getElementById("toggle-voice");
+    const toggleVisualAids = document.getElementById("toggle-visual-aids");
+    const voiceSpeed = document.getElementById("voice-speed");
+    const voiceSpeedValue = document.getElementById("voice-speed-value");
+
+    const itemLabels = {
+      bill: "お札",
+      coin: "コイン",
+      nugget: "ナゲット",
+      empty: "空"
+    };
+
+    const modeInfo = {
+      1: {
+        chip: "手とポケット",
+        title: "手とポケット",
+        caption: "お札の場所だけを、最後の確認から確定します。",
+        board: "手とポケットの候補"
+      },
+      2: {
+        chip: "3つのカップ",
+        title: "3つのカップ",
+        caption: "予想を一度崩してから、2つの心の答えで全配置を確定します。",
+        board: "カップの候補"
+      }
+    };
+
+    const v1Steps = [
+      {
+        kicker: "導入",
+        text: "お札、コイン、ナゲットをテーブルに置きます。私は途中から見ない状態で進めますが、最後にお札の場所を読み取ります。"
+      },
+      {
+        kicker: "自由選択",
+        text: "どちらかの手でお札を取り上げてください。左右の手で何回か入れ替えて、最終的にどちらかの手にお札を持ってください。"
+      },
+      {
+        kicker: "自由選択",
+        text: "もう片方の手でナゲットを取ってください。お札とナゲットを左右の手で好きなだけ入れ替え、私には分からないと思ったところで止めてください。"
+      },
+      {
+        kicker: "右ポケット",
+        text: "ここで右手にある品物を右ポケットに入れてください。右手を空にしてから、次へ進みます。"
+      },
+      {
+        kicker: "コイン",
+        text: "空いた手で、テーブルのコインを取ってください。これで手とポケットに品物が分かれました。"
+      },
+      {
+        kicker: "混ぜる",
+        text: "ここで一度だけ、左右の手にある物を入れ替えてください。さらに分かりにくくします。"
+      },
+      {
+        kicker: "任意の入れ替え",
+        text: "右手にある物と右ポケットの物を、入れ替えても構いません。入れ替えなくても構いません。どちらを選んでも自由です。"
+      },
+      {
+        kicker: "左ポケット",
+        text: "左手にある物を左ポケットに入れてください。入れ終わったら左手は空のまま軽く閉じ、右手も握ってください。"
+      },
+      {
+        kicker: "確認",
+        text: "ここまでの入れ替え回数も、入れ替えるかどうかも、あなたの自由でした。私には今どこに何があるか見えていません。"
+      },
+      {
+        kicker: "心の中で答える",
+        text: "ここからは、ハイかイイエで答えられる質問をします。声には出さず、心の中だけで答えてください。"
+      },
+      {
+        kicker: "質問 1",
+        text: "お札は右手にありますか？ 心の中でハイかイイエで答えてください。"
+      },
+      {
+        kicker: "再確認",
+        text: "少し反応が薄いですね。もう一度だけ同じ質問をします。答えたハイかイイエは、しっかり覚えておいてください。"
+      },
+      {
+        kicker: "質問 1",
+        text: "お札は右手にありますか？ 今度ははっきりと、心の中だけで答えてください。"
+      },
+      {
+        kicker: "質問 2",
+        text: "次の質問も心の中だけで答えてください。今、コインは左手にありますか？ ハイかイイエで答えてください。"
+      },
+      {
+        kicker: "声に出す確認",
+        text: "答えそのものではなく、2つの反応が重なったかどうかだけ確認します。ここだけは声に出して答えてください。"
+      }
+    ];
+
+    const v2Steps = [
+      {
+        kicker: "導入",
+        text: "お札、コイン、ナゲットをテーブルに置きます。さらに左、中央、右に3つのカップを置いてください。"
+      },
+      {
+        kicker: "自由配置",
+        text: "3つの品物を、左カップ、中央のカップ、右カップに1つずつ自由に入れてください。どこに何を入れたかは覚えておいてください。"
+      },
+      {
+        kicker: "最初の予想",
+        type: "prediction",
+        text: "私の最初の予想です。左カップに「[LEFT]」、中央のカップに「[CENTER]」、右カップに「[RIGHT]」があるとします。"
+      },
+      {
+        kicker: "予想を崩す",
+        type: "switch-check",
+        text: "もし私の予想が1つでも当たっていたら、その当たった品物と、外れている品物を1つ入れ替えてください。全部当たっていた場合だけ、専用ボタンを押してください。"
+      },
+      {
+        kicker: "質問 1",
+        type: "question-one",
+        text: "ここからは心の中だけで答えてください。左カップに「[LEFT]」がありますか？ ハイかイイエで答えてください。"
+      },
+      {
+        kicker: "質問 2",
+        type: "question-two",
+        text: "次も心の中だけで答えてください。右カップに「[CENTER]」がありますか？ ハイかイイエで答えてください。"
+      },
+      {
+        kicker: "声に出す確認",
+        text: "最後に、答えそのものではなく反応の重なりだけ確認します。ここだけは声に出して答えてください。"
+      }
+    ];
+
+    let activeMode = 1;
+    let stepIndex = 0;
+    let voiceEnabled = true;
+    let visualAidsEnabled = true;
+    let voiceRate = 1;
+    let awaitingRelation = null;
+    let revealTimer = null;
+    let revealActive = false;
+    let revealedSlots = {};
+    let cpuPrediction = null;
+    let lastStoryClass = "";
+
+    function startMode(mode) {
+      activeMode = mode;
+      titleScreen.classList.remove("is-active");
+      simulationScreen.classList.add("is-active");
+      restart();
+    }
+
+    function restart() {
+      cancelReveal();
+      stepIndex = 0;
+      awaitingRelation = null;
+      revealedSlots = {};
+      cpuPrediction = null;
+      setModeChrome();
+      updateStory("準備", "これからメンタリズムの実演を始めます。相手には画面の文をそのまま聞かせても、演者が読み上げても大丈夫です。", "");
+      setSubline("進行に合わせて次へを押してください。最後の確認だけ、相手にハイかイイエで声に出して答えてもらいます。");
+      showNormalButtons();
+      renderBoard();
+      updateProgress();
+    }
+
+    function setModeChrome() {
+      const info = modeInfo[activeMode];
+      modeChip.textContent = info.chip;
+      stageTitle.textContent = info.title;
+      stageCaptionText.textContent = info.caption;
+      boardTitle.textContent = info.board;
+      slots.classList.toggle("cups", activeMode === 2);
+    }
+
+    function nextStep() {
+      cancelReveal();
+      if (awaitingRelation) return;
+
+      if (activeMode === 1) {
+        if (stepIndex < v1Steps.length) {
+          showStep(v1Steps[stepIndex]);
+          stepIndex += 1;
+          updateProgress();
+          return;
+        }
+        askFinalRelation("v1");
+        return;
+      }
+
+      if (stepIndex < v2Steps.length) {
+        const step = v2Steps[stepIndex];
+        showStep(formatV2Step(step));
+        if (step.type === "switch-check") {
+          hide(btnNext);
+          show(btnAllCorrect);
+          show(btnSwitch);
+        }
+        stepIndex += 1;
+        updateProgress();
+        return;
+      }
+      askFinalRelation("v2");
+    }
+
+    function previousStep() {
+      cancelReveal();
+      const steps = activeMode === 1 ? v1Steps : v2Steps;
+
+      if (awaitingRelation) {
+        awaitingRelation = null;
+        hideRelationButtons();
+        showNormalButtons();
+        const previousIndex = Math.max(0, stepIndex - 1);
+        const step = activeMode === 1 ? steps[previousIndex] : formatV2Step(steps[previousIndex]);
+        showStep(step);
+        stepIndex = previousIndex + 1;
+        updateProgress();
+        return;
+      }
+
+      if (stepIndex <= 1) {
+        restart();
+        return;
+      }
+
+      const previousIndex = Math.max(0, stepIndex - 2);
+      const step = activeMode === 1 ? steps[previousIndex] : formatV2Step(steps[previousIndex]);
+      showStep(step);
+      showNormalButtons();
+      stepIndex = previousIndex + 1;
+      updateProgress();
+    }
+
+    function showStep(step) {
+      revealedSlots = {};
+      updateStory(step.kicker, step.text, step.type && step.type.includes("question") ? "is-question" : "");
+      setSubline(getSublineForStep(step));
+      renderBoard();
+    }
+
+    function formatV2Step(step) {
+      if (step.type === "prediction" && !cpuPrediction) {
+        cpuPrediction = makePrediction();
+      }
+
+      if (!cpuPrediction) return step;
+
+      return {
+        ...step,
+        text: step.text
+          .replaceAll("[LEFT]", cpuPrediction.left)
+          .replaceAll("[CENTER]", cpuPrediction.center)
+          .replaceAll("[RIGHT]", cpuPrediction.right)
+      };
+    }
+
+    function makePrediction() {
+      const items = ["お札", "コイン", "ナゲット"];
+      for (let i = items.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return {
+        left: items[0],
+        center: items[1],
+        right: items[2]
+      };
+    }
+
+    function handleAllCorrect() {
+      cpuPrediction = null;
+      stepIndex = 2;
+      showNormalButtons();
+      updateStory("リセット", "今の予想が全部当たっていたなら、一度だけリセットします。3つを取り出し、もう一度自由に入れ直してください。入れ直したら次へ進みます。", "");
+      setSubline("全部当たりは珍しいので、ここだけ自然に仕切り直します。");
+      renderBoard();
+      updateProgress();
+    }
+
+    function handleSwitchDone() {
+      hide(btnAllCorrect);
+      hide(btnSwitch);
+      show(btnNext);
+      updateStory("確認完了", "ありがとうございます。これで私の最初の予想は崩れました。ここからは心の中のハイ／イイエだけを読みます。", "");
+      setSubline("次の2つの質問には、声を出さずに答えてもらいます。");
+      renderBoard();
+    }
+
+    function askFinalRelation(modeKey) {
+      awaitingRelation = modeKey;
+      updateStory(
+        "声に出す確認",
+        "あなたは、さっきの質問に同じ答えをしなかったでしょうね？",
+        "is-question"
+      );
+      setSubline("ここでは場所を聞かず、2つの答えの関係だけを確認しているように見せます。");
+      hide(btnNext);
+      hide(btnAllCorrect);
+      hide(btnSwitch);
+      show(btnYes);
+      show(btnNo);
+      updateProgress(true);
+    }
+
+    function handleRelationAnswer(answer) {
+      const relation = answer === "yes" ? "different" : "same";
+      const modeKey = awaitingRelation;
+      awaitingRelation = null;
+      hideRelationButtons();
+      cancelReveal();
+      revealActive = true;
+      revealedSlots = {};
+      hide(btnBack);
+
+      if (modeKey === "v1") {
+        revealV1(relation);
+      } else {
+        revealV2(relation);
+      }
+    }
+
+    function revealV1(relation) {
+      const lines = relation === "same"
+        ? [
+            { slot: "leftHand", item: "empty", text: "まず左手を開いてください。左手には何もありません。" },
+            { slot: "rightHand", item: "nugget", text: "右手にはナゲットがあります。開いて確認してください。" },
+            { slot: "leftPocket", item: "coin", text: "左ポケットにはコインがあります。取り出して確認してください。" },
+            { slot: "rightPocket", item: "bill", text: "最後に右ポケットです。そこにお札があります。" }
+          ]
+        : [
+            { slot: "leftHand", item: "empty", text: "まず左手を開いてください。左手には何もありません。" },
+            { slot: "rightHand", item: "bill", text: "右手にはお札があります。開いて確認してください。" },
+            { slot: "leftPocket", item: "coin", text: "左ポケットにはコインがあります。取り出して確認してください。" },
+            { slot: "rightPocket", item: "nugget", text: "最後に右ポケットです。そこにナゲットがあります。" }
+          ];
+      revealLines(lines, "お札の場所を確定しました。");
+    }
+
+    function revealV2(relation) {
+      const p = cpuPrediction || makePrediction();
+      const lines = relation === "same"
+        ? [
+            { slot: "rightCup", item: p.left, text: `まず右カップを開けてください。そこには「${p.left}」があります。` },
+            { slot: "leftCup", item: p.center, text: `次に左カップです。そこには「${p.center}」があります。` },
+            { slot: "centerCup", item: p.right, text: `最後に中央のカップです。そこには「${p.right}」があります。` }
+          ]
+        : [
+            { slot: "centerCup", item: p.left, text: `まず中央のカップを開けてください。そこには「${p.left}」があります。` },
+            { slot: "rightCup", item: p.center, text: `次に右カップです。そこには「${p.center}」があります。` },
+            { slot: "leftCup", item: p.right, text: `最後に左カップです。そこには「${p.right}」があります。` }
+          ];
+      revealLines(lines, "3つのカップの中身を確定しました。");
+    }
+
+    function revealLines(lines, doneText, index = 0) {
+      if (!revealActive) return;
+
+      if (index < lines.length) {
+        const line = lines[index];
+        revealedSlots[line.slot] = line.item;
+        updateStory("発表", line.text, "is-reveal");
+        setSubline("発表中は次へを押さず、相手に確認してもらってください。");
+        renderBoard();
+        revealTimer = window.setTimeout(() => revealLines(lines, doneText, index + 1), 5200);
+        return;
+      }
+
+      revealActive = false;
+      revealTimer = null;
+      updateStory("完了", `${doneText} 最初からやり直すか、演目を選び直してください。`, "is-reveal");
+      setSubline("演者用メモはヘルプから確認できます。");
+      hide(btnBack);
+      hide(btnNext);
+      show(btnChangeVersion);
+      updateProgress(true);
+    }
+
+    function cancelReveal() {
+      if (revealTimer) {
+        clearTimeout(revealTimer);
+        revealTimer = null;
+      }
+      revealActive = false;
+    }
+
+    function updateStory(kicker, text, className) {
+      storyKicker.textContent = kicker;
+      storyText.textContent = text;
+      storyText.classList.remove("is-question", "is-reveal");
+      lastStoryClass = className || "";
+      if (lastStoryClass) storyText.classList.add(lastStoryClass);
+      speak(text);
+    }
+
+    function setSubline(text) {
+      subline.textContent = text;
+    }
+
+    function getSublineForStep(step) {
+      if (step.type === "switch-check") {
+        return "予想が少しでも当たっていたら、それを崩してから進むのがポイントです。";
+      }
+      if (step.type && step.type.includes("question")) {
+        return "相手には声を出さず、心の中でハイかイイエを作ってもらいます。";
+      }
+      if (step.kicker.includes("声に出す")) {
+        return "この後のハイ／イイエだけが、配置を確定するための合図になります。";
+      }
+      return activeMode === 1
+        ? "相手の自由選択に見える手順ですが、最後には2通りまで絞られます。"
+        : "最初の予想を崩すことで、残る配置は2通りだけになります。";
+    }
+
+    function renderBoard() {
+      if (!visualAidsEnabled) {
+        slots.innerHTML = "";
+        predictionStrip.innerHTML = "";
+        boardStatus.textContent = "非表示";
+        return;
+      }
+
+      if (activeMode === 1) {
+        boardStatus.textContent = Object.keys(revealedSlots).length ? "発表中" : "未公開";
+        renderSlots([
+          ["leftHand", "左手"],
+          ["rightHand", "右手"],
+          ["leftPocket", "左ポケット"],
+          ["rightPocket", "右ポケット"]
+        ]);
+        predictionStrip.innerHTML = "";
+        return;
+      }
+
+      boardStatus.textContent = Object.keys(revealedSlots).length ? "発表中" : "カップ内は非公開";
+      renderSlots([
+        ["leftCup", "左カップ"],
+        ["centerCup", "中央"],
+        ["rightCup", "右カップ"]
+      ]);
+      renderPredictionStrip();
+    }
+
+    function renderSlots(config) {
+      slots.innerHTML = "";
+      for (const [key, label] of config) {
+        const item = revealedSlots[key];
+        const slot = document.createElement("div");
+        slot.className = `slot${item ? " is-revealed" : ""}`;
+
+        const labelEl = document.createElement("div");
+        labelEl.className = "slot-label";
+        labelEl.textContent = label;
+
+        const content = document.createElement("div");
+        content.className = "slot-content";
+        content.appendChild(createProp(item || (activeMode === 2 ? "cup" : "unknown")));
+
+        const note = document.createElement("div");
+        note.className = "slot-note";
+        note.textContent = item ? displayItemName(item) : (activeMode === 2 ? "中身は伏せた状態" : "まだ発表しません");
+
+        slot.append(labelEl, content, note);
+        slots.appendChild(slot);
+      }
+    }
+
+    function renderPredictionStrip() {
+      predictionStrip.innerHTML = "";
+      if (!cpuPrediction) return;
+      const entries = [
+        `予想 左: ${cpuPrediction.left}`,
+        `予想 中央: ${cpuPrediction.center}`,
+        `予想 右: ${cpuPrediction.right}`
+      ];
+      for (const entry of entries) {
+        const span = document.createElement("span");
+        span.textContent = entry;
+        predictionStrip.appendChild(span);
+      }
+    }
+
+    function createProp(item) {
+      const el = document.createElement("span");
+      if (!item) {
+        el.className = "prop unknown";
+        el.textContent = "?";
+        return el;
+      }
+
+      const className = itemClass(item);
+      el.className = `prop ${className}`;
+      if (className === "unknown") el.textContent = "?";
+      if (className === "empty") el.textContent = "空";
+      return el;
+    }
+
+    function itemClass(item) {
+      if (item === "お札" || item === "bill") return "bill";
+      if (item === "コイン" || item === "coin") return "coin";
+      if (item === "ナゲット" || item === "nugget") return "nugget";
+      if (item === "空" || item === "empty") return "empty";
+      if (item === "cup") return "cup";
+      return "unknown";
+    }
+
+    function displayItemName(item) {
+      if (itemLabels[item]) return itemLabels[item];
+      return item;
+    }
+
+    function updateProgress(forceDone = false) {
+      const total = activeMode === 1 ? v1Steps.length + 1 : v2Steps.length + 1;
+      const current = forceDone ? total : Math.min(stepIndex, total);
+      const percent = Math.round((current / total) * 100);
+      progressBar.style.width = `${percent}%`;
+      progressPercent.textContent = `${percent}%`;
+      stepCounter.textContent = `${current} / ${total}`;
+    }
+
+    function showNormalButtons() {
+      show(btnNext);
+      show(btnBack);
+      show(btnRestart);
+      show(btnChangeVersion);
+      hideRelationButtons();
+      hide(btnAllCorrect);
+      hide(btnSwitch);
+      btnNext.disabled = false;
+    }
+
+    function hideRelationButtons() {
+      hide(btnYes);
+      hide(btnNo);
+    }
+
+    function show(el) {
+      el.hidden = false;
+    }
+
+    function hide(el) {
+      el.hidden = true;
+    }
+
+    function speak(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ja-JP";
+      utterance.rate = voiceRate;
+      const voices = window.speechSynthesis.getVoices();
+      const japaneseVoice = voices.find((voice) => voice.lang && voice.lang.toLowerCase().startsWith("ja"));
+      if (japaneseVoice) utterance.voice = japaneseVoice;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    btnVersion1.addEventListener("click", () => startMode(1));
+    btnVersion2.addEventListener("click", () => startMode(2));
+    btnNext.addEventListener("click", nextStep);
+    btnBack.addEventListener("click", previousStep);
+    btnRestart.addEventListener("click", restart);
+    btnChangeVersion.addEventListener("click", () => {
+      cancelReveal();
+      simulationScreen.classList.remove("is-active");
+      titleScreen.classList.add("is-active");
+      window.speechSynthesis?.cancel();
+    });
+    btnYes.addEventListener("click", () => handleRelationAnswer("yes"));
+    btnNo.addEventListener("click", () => handleRelationAnswer("no"));
+    btnAllCorrect.addEventListener("click", handleAllCorrect);
+    btnSwitch.addEventListener("click", handleSwitchDone);
+    btnSettings.addEventListener("click", () => {
+      settingsPanel.classList.toggle("is-open");
+    });
+    btnHelp.addEventListener("click", () => {
+      helpModal.classList.add("is-open");
+    });
+    closeHelp.addEventListener("click", () => {
+      helpModal.classList.remove("is-open");
+    });
+    helpModal.addEventListener("click", (event) => {
+      if (event.target === helpModal) helpModal.classList.remove("is-open");
+    });
+
+    toggleVoice.addEventListener("change", () => {
+      voiceEnabled = toggleVoice.checked;
+      if (!voiceEnabled) window.speechSynthesis?.cancel();
+    });
+
+    toggleVisualAids.addEventListener("change", () => {
+      visualAidsEnabled = toggleVisualAids.checked;
+      renderBoard();
+    });
+
+    voiceSpeed.addEventListener("input", () => {
+      voiceRate = Number(voiceSpeed.value);
+      voiceSpeedValue.textContent = voiceRate.toFixed(2);
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        helpModal.classList.remove("is-open");
+        settingsPanel.classList.remove("is-open");
+      }
+    });
+
+    setModeChrome();
+    renderBoard();
+    updateProgress();
+  </script>
+</body>
+</html>
